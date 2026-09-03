@@ -1,0 +1,6 @@
+framework module OSETKSAdapter {
+  umbrella header "OSETKSAdapter.h"
+  export *
+
+  module * { export * }
+}
