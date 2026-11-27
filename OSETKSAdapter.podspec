@@ -1,36 +1,29 @@
 Pod::Spec.new do |s|
-  s.name         = "OSETKSAdapter"
-  s.version      = "2.0.2.1"
-  s.summary      = "AdSet广告对接适配器类"
-  s.description  = <<-DESC
-                    OSETKSAdapter 是一个专业的广告聚合SDK，提供高效的广告展示和收益优化功能。
-                    DESC
-  s.homepage     = "https://github.com/OSETSDK/OSETKSAdapter"
-  s.license      = { :type => "MIT", :file => "LICENSE" }
-  s.author       = { 'shenshi' => 'yaohaofei@shenshiads.com' }
-  
-  # 设置最低支持版本
-  s.ios.deployment_target = '12.0'
-  
-  # 源文件配置
-  s.source       = {
-    :git => 'https://github.com/OSETSDK/OSETKSAdapter.git',
-    :tag => s.version.to_s
-  }
-  
-  # 主框架文件
-  # 检查 OSETKSAdapter.podspec 关键字段
-  s.vendored_frameworks = 'OSETKSAdapter.xcframework'
-  
-  # 系统框架依赖
-  s.frameworks = "Foundation", "UIKit"
-  
-  # 资源文件
-  # Swift版本设置
-  s.swift_version = '5.0'
-  
-  # ================= 第三方依赖库 =================
+  s.name             = 'OSETKSAdapter'
+  s.version          = '2.0.2.2'
+  s.summary          = 'OSET 快手渠道适配器'
+  s.description      = '快手渠道适配器，把 KSAdSDK 接入 OSET 聚合层。'
+  s.homepage         = 'https://github.com/OSETSDK/OSETKSAdapter'
+  s.license          = { :type => 'MIT', :file => 'LICENSE' }
+  s.author           = { 'shenshi' => 'yaohaofei@shenshiads.com' }
 
-  s.dependency 'OSETCoreAd','>= 7.0.3.2'
+  # source 指**分发仓**而非 monorepo：CocoaPods 用 :git + :tag 会 clone 整个仓，
+  # 指到 monorepo 的话客户装一个适配器就要拉下全部适配器的所有历史二进制。
+  # 分发仓各背各的，客户只拉 3M。release_adapter.sh 负责把产物同步过去。
+  s.source           = { :git => 'https://github.com/OSETSDK/OSETKSAdapter.git', :tag => s.version.to_s }
+
+  s.platform         = :ios, '12.0'
+  s.swift_versions   = '5.0'
+
+  # 相对路径在 monorepo（channel/<id>/）和分发仓（仓根）里一致，同一份 podspec 两边通用。
+  s.vendored_frameworks = 'OSETKSAdapter.xcframework'
+  s.frameworks          = 'Foundation', 'UIKit'
+
+  # 适配器是静态库，自身不含这两个 SDK 的代码，靠宿主链接它们来解析符号。
+  s.dependency 'OSETCoreAd', '>= 7.0.3.2'
   s.dependency 'KSAdSDK'
+
+  # 映射由 core 集中管理；适配器类仅通过 NSClassFromString 引用。
+  # 必须用 -ObjC 把静态库里的 Objective-C 类链接进宿主，否则运行时找不到类。
+  s.user_target_xcconfig = { 'OTHER_LDFLAGS' => '-ObjC' }
 end
